@@ -9,7 +9,6 @@ export function brewPlan(batch, bottled = batch.bottled) {
  const bottleTarget = addDays(batch.started, batch.fermentDays);
  return {
   bottleTarget,
-  firstSip: addDays(bottled || bottleTarget, batch.conditionDays),
-  estimated: !bottled
+  firstSip: bottled ? addDays(bottled, batch.conditionDays) : null
  };
 }
