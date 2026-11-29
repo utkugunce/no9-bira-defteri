@@ -36,9 +36,14 @@ export default async function handler(req,res){
     return send(200,{ok:true});
    }
    if(b.action==='consume'&&integer(b.amount,1,10000)){await call('rpc/consume_bottles','POST',{batch_id:id,amount:+b.amount});return send(200,{ok:true})}
-   if(b.action==='bottle'){
+   if(b.action==='bottle'||b.action==='partial'){
     const rows=await call('batches?id=eq.'+id+'&select=started,bottled');if(!rows.length)return send(404,{error:'Üretim bulunamadı.'});if(rows[0].bottled)return send(409,{error:'Bu üretim zaten şişelenmiş.'});
     if(!validDate(b.bottled)||b.bottled<rows[0].started||b.bottled>now||!integer(b.count,1,10000)||!integer(b.volume,50,5000)||!Number.isFinite(+b.sugarRate)||+b.sugarRate<0||+b.sugarRate>15)return send(400,{error:'Şişeleme bilgilerini kontrol et.'});
+    if (b.action === 'partial') {
+     if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(b.portionId)) return send(400,{error:'Geçersiz şişeleme kaydı.'});
+     await call('rpc/bottle_portion','POST',{production:id,portion_id:b.portionId,bottled_on:b.bottled,bottles:+b.count,ml:+b.volume,sugar:+b.sugarRate});
+     return send(200,{ok:true});
+    }
     const updated=await call('batches?id=eq.'+id+'&bottled=is.null','PATCH',{bottled:b.bottled,count:+b.count,volume:+b.volume,sugarRate:+b.sugarRate,remaining:+b.count});if(!updated.length)return send(409,{error:'Kayıt değişti. Yenileyip tekrar dene.'});return send(200,{ok:true});
    }
   }
