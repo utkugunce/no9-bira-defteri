@@ -30,6 +30,11 @@ export default async function handler(req,res){
   }
   const id=path.match(/^\/api\/batches\/([a-f0-9-]{36})$/i)?.[1];
   if(id&&req.method==='PATCH'){
+   if (b.action === 'continueBottling') {
+    if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(b.portionId)) return send(400,{error:'Geçersiz kısım kaydı.'});
+    await call('rpc/continue_bottling','POST',{production:id,portion_id:b.portionId});
+    return send(200,{ok:true});
+   }
    if (b.action === 'drink') {
     if (!validDate(b.day) || !integer(b.amount,1,10000)) return send(400,{error:'İçim tarihini ve adedini kontrol et.'});
     await call('rpc/record_drink','POST',{batch_id:id,drink_day:b.day,amount:+b.amount});
