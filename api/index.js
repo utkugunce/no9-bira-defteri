@@ -14,8 +14,14 @@ export default async function handler(req,res){
   const auth=await fetch(base+'/auth/v1/user',{headers});if(!auth.ok)return send(401,{error:'Oturumun sona erdi. Yeniden giriş yap.'});
   const user=await auth.json();
   const call=async(p,method='GET',body)=>{const r=await fetch(base+'/rest/v1/'+p,{method,headers:{...headers,Prefer:'return=representation'},body:body?JSON.stringify(body):undefined});if(!r.ok){const err=Error('Veri işlemi tamamlanamadı.');err.status=r.status;throw err}return r.status===204?null:r.json()};
-  const member=await call('brewery_members?user_id=eq.'+encodeURIComponent(user.id)+'&select=user_id');if(!member.length)return send(403,{error:'Hesabın henüz no:9 atölyesine eklenmedi. Atölye yöneticisinden erişim iste.'});
-  if(path==='/api/batches'&&req.method==='GET')return send(200,{batches:await call('batches?select=*&order=number.desc'),user:user.email});
+  const membership = call('brewery_members?user_id=eq.' + encodeURIComponent(user.id) + '&select=user_id');
+  const listing = path === '/api/batches' && req.method === 'GET';
+  const [member, batches] = await Promise.all([
+   membership,
+   listing ? call('batches?select=*&order=number.desc') : null
+  ]);
+  if (!member.length) return send(403,{error:'Hesabın henüz no:9 atölyesine eklenmedi. Atölye yöneticisinden erişim iste.'});
+  if (listing) return send(200,{batches,user:user.email});
   let b=req.body;if(typeof b==='string'){try{b=JSON.parse(b)}catch{return send(400,{error:'Geçersiz veri.'})}}b=b||{};
   const now=new Date().toISOString().slice(0,10);
   if(path==='/api/batches'&&req.method==='POST'){

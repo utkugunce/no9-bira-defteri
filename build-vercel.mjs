@@ -39,8 +39,8 @@ html=html.replace('<h3 style="margin-top:26px">Varsayılan süreler</h3>','<butt
 html=html.replaceAll('/assets/no9-logo.png',logo).replaceAll('width="1402" height="1122"','width="640" height="512"');
 html=html.replace('type="image/svg+xml" href="/icon.svg"','type="image/png" href="'+favicon+'"');
 html=html.replace('<body>','<link rel="apple-touch-icon" href="'+icon192+'"><body>');
-const css=asset('worker/app.css');
-html=html.replace('/app.css',css);
+const styles = readFileSync('worker/app.css', 'utf8');
+html = html.replace('<link rel="stylesheet" href="/app.css">', () => '<style>' + styles + '</style>');
 writeFileSync('public/index.html',html);
 const fonts=[];
 for(const file of readdirSync('worker/assets/fonts')){
@@ -49,7 +49,7 @@ for(const file of readdirSync('worker/assets/fonts')){
 }
 writeFileSync('public/manifest.webmanifest',JSON.stringify({id:'/',name:'no:9 — Bira Defteri',short_name:'no:9',lang:'tr',start_url:'/',display:'standalone',background_color:'#f5f2ea',theme_color:'#173b4b',icons:[{src:icon192,sizes:'192x192',type:'image/png',purpose:'any'},{src:icon512,sizes:'512x512',type:'image/png',purpose:'any'}]}));
 const shellVersion=digest(html);
-const shell=['/',css,logo,favicon,'/manifest.webmanifest'];
+const shell=['/',logo,favicon,'/manifest.webmanifest'];
 const staticFiles=[...shell,...fonts,icon192,icon512];
 writeFileSync('public/sw.js',`const CACHE='no9-shell-${shellVersion}';
 const SHELL=${JSON.stringify(shell)},STATIC=${JSON.stringify(staticFiles)};
@@ -59,6 +59,10 @@ self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url),navigate=e.request.mode==='navigate';
  if(e.request.method!=='GET'||u.origin!==location.origin||(!navigate&&!STATIC.includes(u.pathname)))return;
  const update=async()=>{const r=await fetch(e.request);if(r.ok){const c=await caches.open(CACHE);await c.put(navigate?'/':e.request,r.clone())}return r};
+ if(navigate && u.pathname==='/' && !u.search){
+  e.respondWith(caches.open(CACHE).then(async cache=>(await cache.match('/')) || update()));
+  return;
+ }
  if(!navigate&&u.pathname!=='/manifest.webmanifest')e.respondWith(caches.match(e.request).then(r=>r||update()));
  else e.respondWith(update().catch(()=>caches.match(navigate?'/':e.request).then(r=>r||new Response('İlk açılış için internete bağlan.'))));
 });`);
