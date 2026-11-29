@@ -43,3 +43,7 @@ aside{position:fixed;inset:0 auto 0 0;width:240px;padding:28px 22px;display:flex
 .timeline .step.current {color:var(--amber);font-weight:700}
 .timeline .step.current:after {background:#fff;border:2px solid #bd7743;box-sizing:border-box}
 .timeline .step:last-child:before {display:none}
+
+.stock-actions {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.card-action {flex-wrap:wrap;gap:8px}
+.stock-actions .drink-action {background:var(--amber);color:white;border-color:var(--amber)}
