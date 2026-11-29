@@ -30,6 +30,14 @@ export default async function handler(req,res){
   }
   const id=path.match(/^\/api\/batches\/([a-f0-9-]{36})$/i)?.[1];
   if(id&&req.method==='PATCH'){
+   if (b.action === 'edit') {
+    await call('rpc/edit_brew','POST',{target:id,fields:b});
+    return send(200,{ok:true});
+   }
+   if (b.action === 'delete' && Number.isInteger(b.parts) && b.parts >= 0) {
+    await call('rpc/delete_brew','POST',{target:id,expected_parts:b.parts});
+    return send(200,{ok:true});
+   }
    if (b.action === 'continueBottling') {
     if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(b.portionId)) return send(400,{error:'Geçersiz kısım kaydı.'});
     await call('rpc/continue_bottling','POST',{production:id,portion_id:b.portionId});
