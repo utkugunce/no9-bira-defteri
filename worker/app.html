@@ -10,18 +10,34 @@ function sipPanel(b) {
  const detail = firstSip ? b.conditionDays+' gün şişede olgunlaşmanın ardından' : 'Şişeleme tarihini kaydettiğinde hesaplanır.';
  return `<div class="sip-date"><div><div class="label">En erken ilk içim</div><strong>${value}</strong><small>${detail}</small></div><span class="sip-symbol" aria-hidden="true">♧</span></div>`;
 }
+let timelineDay = today();
+function refreshTimelineDay() {
+ const dayNow = today();
+ if (dayNow !== timelineDay && batches.length && !$('#modal').open) {
+  timelineDay = dayNow;
+  render();
+ }
+}
+setInterval(refreshTimelineDay, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshTimelineDay(); });
 function batchTimeline(batch, plan, ready) {
  const current = batch.bottled ? (ready ? 3 : 2) : 0;
+ const duration = batch.bottled ? batch.conditionDays : batch.fermentDays;
+ const elapsed = Math.max(0, daysSince(batch.bottled || batch.started));
+ const progress = Math.min(100, elapsed / duration * 100);
+ const daysLabel = Math.min(duration,elapsed) + ' / ' + duration + ' gün';
  const notes = [
-  date(batch.started),
+  date(batch.started) + (current === 0 ? ' · ' + daysLabel : ''),
   batch.bottled ? date(batch.bottled) : 'Kayıt bekleniyor',
-  batch.bottled ? batch.conditionDays + ' gün' : 'Başlamadı',
+  batch.bottled ? daysLabel : 'Başlamadı',
   plan.firstSip ? date(plan.firstSip) : 'Tarih bekleniyor'
  ];
  return '<ol class="timeline" aria-label="Üretim zaman çizelgesi">' + stages.map((label, index) => {
   const state = index < current ? 'done' : index === current ? 'current' : 'pending';
   const marker = index === current ? ' aria-current="step"' : '';
-  return `<li class="step ${state}"${marker}>${label}<small>${notes[index]}</small></li>`;
+  const tracking = index === current && index < 3;
+  const indicator = tracking ? `<span class="day-marker" aria-hidden="true"></span>` : '';
+  return `<li class="step ${state}"${marker} style="--day-progress:${tracking ? progress : 0}%">${indicator}${label}<small>${notes[index]}</small></li>`;
  }).join('') + '</ol>';
 }
 function portionLabel(batch) {

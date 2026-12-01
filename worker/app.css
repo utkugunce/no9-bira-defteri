@@ -49,3 +49,12 @@ aside{position:fixed;inset:0 auto 0 0;width:240px;padding:28px 22px;display:flex
 .stock-actions .drink-action {background:var(--amber);color:white;border-color:var(--amber)}
 .manage-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 .manage-actions button{font-size:12px}
+
+.timeline .step.current:before {
+ background:linear-gradient(to right,#bd7743 var(--day-progress),#e1e3d9 var(--day-progress));
+}
+.timeline .day-marker {
+ position:absolute;top:-4px;left:var(--day-progress);width:10px;height:10px;
+ transform:translateX(-1px);border-radius:50%;background:#bd7743;z-index:1;
+ box-shadow:0 0 0 2px #fff;
+}
