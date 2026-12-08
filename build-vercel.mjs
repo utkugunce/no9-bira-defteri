@@ -28,19 +28,28 @@ if(url&&key){
  if(new URL(url).protocol!=='https:')throw Error('SUPABASE_URL must use HTTPS.');
  config={url,key};
 }
-auth=auth.replace('/* PUBLIC_CONFIG */null',JSON.stringify(config).replaceAll('<','\\u003c').replaceAll('\u2028','\\u2028').replaceAll('\u2029','\\u2029'));
-html=html.replace('<script>','<script>'+readFileSync('worker/schedule.js','utf8').replaceAll('export ','')+'\n'+auth+'\n');
-html=html.replace("let r=await fetch('/api/'+path","const token=await accessToken();let r=await fetch('/api/'+path");
-html=html.replace("headers:{'Content-Type':'application/json'}","headers:{'Content-Type':'application/json',Authorization:'Bearer '+token}");
-html=html.replace("window.addEventListener('online',load);setInterval(()=>{if(!$('#modal').open)load()},60000);load();","window.addEventListener('online',()=>{if(session?.access_token)load()});setInterval(()=>{if(session?.access_token&&!$('#modal').open)load()},60000);startAuth();");
-html=html.replace("b.onclick=()=>{page=b.dataset.page;render()}","b.onclick=()=>{if(!session?.access_token){showLogin();return}page=b.dataset.page;render()}");
-html=html.replace('ChatGPT kullanıcısı','Atölye üyesi').replace('hesabıyla giriş yaptın. Bu siteye erişim verilen kullanıcılar aynı üretim ve stok defterini görür. Yeni kişilere erişim, sitenin paylaşım ayarlarından verilir.','hesabıyla giriş yaptın. Atölyeye eklenen kullanıcılar aynı üretim ve stok defterini görür. Yeni kişilere erişim atölye yöneticisi tarafından verilir.');
-html=html.replace('<h3 style="margin-top:26px">Varsayılan süreler</h3>','<button class="secondary" style="margin-top:18px" onclick="logout()">Çıkış yap</button><h3 style="margin-top:26px">Varsayılan süreler</h3>');
-html=html.replaceAll('/assets/no9-logo.png',logo).replaceAll('width="1402" height="1122"','width="640" height="512"');
-html=html.replace('type="image/svg+xml" href="/icon.svg"','type="image/png" href="'+favicon+'"');
-html=html.replace('<body>','<link rel="apple-touch-icon" href="'+icon192+'"><body>');
+function mustReplace(source, target, replacement) {
+ if (!source.includes(target)) throw Error('Build replacement target not found: ' + target.slice(0, 60));
+ return source.replace(target, typeof replacement === 'function' ? replacement : () => replacement);
+}
+function mustReplaceAll(source, target, replacement) {
+ if (!source.includes(target)) throw Error('Build replacement target not found: ' + target.slice(0, 60));
+ return source.replaceAll(target, replacement);
+}
+auth=mustReplace(auth,'/* PUBLIC_CONFIG */null',JSON.stringify(config).replaceAll('<','\\u003c').replaceAll('\u2028','\\u2028').replaceAll('\u2029','\\u2029'));
+html=mustReplace(html,'<script>','<script>'+readFileSync('worker/schedule.js','utf8').replaceAll('export ','')+'\n'+auth+'\n');
+html=mustReplace(html,"let r=await fetch('/api/'+path","const token=await accessToken();let r=await fetch('/api/'+path");
+html=mustReplace(html,"headers:{'Content-Type':'application/json'}","headers:{'Content-Type':'application/json',Authorization:'Bearer '+token}");
+html=mustReplace(html,"window.addEventListener('online',load);setInterval(()=>{if(!$('#modal').open)load()},60000);load();","window.addEventListener('online',()=>{if(session?.access_token)load()});setInterval(()=>{if(session?.access_token&&!$('#modal').open)load()},60000);startAuth();");
+html=mustReplace(html,"b.onclick=()=>{page=b.dataset.page;render()}","b.onclick=()=>{if(!session?.access_token){showLogin();return}page=b.dataset.page;render()}");
+html=mustReplace(html,'hesabıyla giriş yaptın. Bu siteye erişim verilen kullanıcılar aynı üretim ve stok defterini görür. Yeni kişilere erişim, sitenin paylaşım ayarlarından verilir.','hesabıyla giriş yaptın. Atölyeye eklenen kullanıcılar aynı üretim ve stok defterini görür. Yeni kişilere erişim atölye yöneticisi tarafından verilir.');
+html=mustReplace(html,'<h3 style="margin-top:26px">Varsayılan süreler</h3>','<button class="secondary" style="margin-top:18px" onclick="logout()">Çıkış yap</button><h3 style="margin-top:26px">Varsayılan süreler</h3>');
+html=mustReplaceAll(html,'/assets/no9-logo.png',logo);
+html=mustReplaceAll(html,'width="1402" height="1122"','width="640" height="512"');
+html=mustReplace(html,'type="image/svg+xml" href="/icon.svg"','type="image/png" href="'+favicon+'"');
+html=mustReplace(html,'<body>','<link rel="apple-touch-icon" href="'+icon192+'"><body>');
 const styles = readFileSync('worker/app.css', 'utf8');
-html = html.replace('<link rel="stylesheet" href="/app.css">', () => '<style>' + styles + '</style>');
+html = mustReplace(html, '<link rel="stylesheet" href="/app.css">', () => '<style>' + styles + '</style>');
 writeFileSync('public/index.html',html);
 const fonts=[];
 for(const file of readdirSync('worker/assets/fonts')){

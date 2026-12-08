@@ -23,7 +23,7 @@ export default async function handler(req,res){
   if (!member.length) return send(403,{error:'Hesabın henüz no:9 atölyesine eklenmedi. Atölye yöneticisinden erişim iste.'});
   if (listing) return send(200,{batches,user:user.email});
   let b=req.body;if(typeof b==='string'){try{b=JSON.parse(b)}catch{return send(400,{error:'Geçersiz veri.'})}}b=b||{};
-  const now=new Date().toISOString().slice(0,10);
+  const now=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Istanbul'});
   if(path==='/api/batches'&&req.method==='POST'){
    if(typeof b.name!=='string'||!b.name.trim()||b.name.length>100||!validDate(b.started)||b.started>now||!integer(b.fermentDays,1,365)||!integer(b.conditionDays,14,730))return send(400,{error:'Adı, tarihi ve süreleri kontrol et.'});
    await call('batches','POST',{name:b.name.trim(),started:b.started,fermentDays:+b.fermentDays,conditionDays:+b.conditionDays,createdBy:user.id});return send(200,{ok:true});
@@ -31,6 +31,10 @@ export default async function handler(req,res){
   const id=path.match(/^\/api\/batches\/([a-f0-9-]{36})$/i)?.[1];
   if(id&&req.method==='PATCH'){
    if (b.action === 'edit') {
+    if(typeof b.name!=='string'||!b.name.trim()||b.name.trim().length>100||!validDate(b.started)||b.started>now||!integer(b.fermentDays,1,365)||!integer(b.conditionDays,14,730))return send(400,{error:'Adı, tarihi ve süreleri kontrol et.'});
+    if(b.bottled!==undefined&&b.bottled!==null&&b.bottled!==''){
+     if(!validDate(b.bottled)||b.bottled<b.started||b.bottled>now||!integer(b.count,1,10000)||!integer(b.volume,50,5000)||!Number.isFinite(+b.sugarRate)||+b.sugarRate<0||+b.sugarRate>15)return send(400,{error:'Şişeleme bilgilerini kontrol et.'});
+    }
     await call('rpc/edit_brew','POST',{target:id,fields:b});
     return send(200,{ok:true});
    }
