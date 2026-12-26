@@ -66,8 +66,8 @@ self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addA
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('no9-')&&k!==CACHE).map(k=>caches.delete(k))))));
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url),navigate=e.request.mode==='navigate';
- if(e.request.method!=='GET'||u.origin!==location.origin||(!navigate&&!STATIC.includes(u.pathname)))return;
- const update=async()=>{const r=await fetch(e.request);if(r.ok){const c=await caches.open(CACHE);await c.put(navigate?'/':e.request,r.clone())}return r};
+ if(e.request.method!=='GET'||u.origin!==location.origin||(navigate?u.pathname!=='/':!STATIC.includes(u.pathname)))return;
+ const update=async()=>{const r=await fetch(e.request);if(r.ok&&(u.pathname!=='/'||(!r.redirected&&r.headers.get('content-type')?.split(';')[0]==='text/html'))){const c=await caches.open(CACHE);await c.put(navigate?'/':e.request,r.clone())}return r};
  if(navigate && u.pathname==='/' && !u.search){
   e.respondWith(caches.open(CACHE).then(async cache=>(await cache.match('/')) || update()));
   return;

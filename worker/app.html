@@ -1,44 +1,62 @@
-<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#173b4b"><meta name="description" content="no:9 ev birası üretim ve stok defteri"><link rel="manifest" href="/manifest.webmanifest"><title>no:9 — Bira Defteri</title><link rel="stylesheet" href="/app.css"><link rel="icon" type="image/svg+xml" href="/icon.svg"><body><aside><div class="brand"><img src="/assets/no9-logo.png" alt="no:9 Ankara Birası — el yapımı, sınırlı üretim" width="1402" height="1122"></div><div class="tag">ANKARA · EL YAPIMI BİRA</div><nav><button data-page="overview" class="active"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></i>Genel bakış</button><button data-page="batches"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6m-5 0v5l-3 4v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-8l-3-4V3M7 14h10M10 17h4"/></svg></i>Üretimlerim</button><button data-page="stock"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18v13H3zM3 4h18v4M8 11v7m4-7v7m4-7v7"/></svg></i>Şişe & stok</button><button data-page="settings"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="currentColor"/><circle cx="15" cy="17" r="3" fill="currentColor"/></svg></i>Ayarlar</button></nav><div class="aside-bottom">İyi bira biraz sabır ister.<div class="small-brand">Ankara’dan, özenle.<br>El yapımı · Sınırlı üretim</div></div></aside><main><header class="top"><span class="mobile-logo"><img src="/assets/no9-logo.png" alt="no:9 Ankara Birası" width="1402" height="1122"></span><span class="date" id="today"></span><div class="status"><span class="dot"></span><span id="sync">Bağlanıyor…</span></div></header><div id="content"><div class="loading">Bira defterin açılıyor…</div></div><footer><span>Özenle kur. Sabırla bekle. Keyifle iç.</span><span>no:9 · bira defteri</span></footer></main><dialog id="modal"></dialog><div class="toast" role="status" id="toast"></div><script>
-const $=s=>document.querySelector(s);let batches=[],page='overview',filter='all',user='',installPrompt;const day=86400000,stages=['Mayalama','Şişeleme','Olgunlaşma','İçime hazır'];const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const date=d=>new Date(d+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'});const today=()=>new Date().toLocaleDateString('en-CA');const daysSince=d=>Math.floor((Date.parse(today()+'T12:00:00Z')-Date.parse(d+'T12:00:00Z'))/day);const stage=b=>b.bottled?(daysSince(b.bottled)>=b.conditionDays?3:2):0;
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#173b4b"><meta name="description" content="no:9 ev birası üretim ve stok defteri"><link rel="manifest" href="/manifest.webmanifest"><title>no:9 — Bira Defteri</title><link rel="stylesheet" href="/app.css"><link rel="icon" type="image/svg+xml" href="/icon.svg"><body><aside><div class="brand"><img src="/assets/no9-logo.png" alt="no:9 Ankara Birası — el yapımı, sınırlı üretim" width="1402" height="1122"></div><div class="tag">ANKARA · EL YAPIMI BİRA</div><nav><button data-page="overview" class="active"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></i>Genel bakış</button><button data-page="batches"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6m-5 0v5l-3 4v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-8l-3-4V3M7 14h10M10 17h4"/></svg></i>Üretimlerim</button><button data-page="stock"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18v13H3zM3 4h18v4M8 11v7m4-7v7m4-7v7"/></svg></i>Şişe & stok</button><button data-page="settings"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="currentColor"/><circle cx="15" cy="17" r="3" fill="currentColor"/></svg></i>Ayarlar</button></nav><div class="aside-bottom">İyi bira biraz sabır ister.<div class="small-brand">Ankara’dan, özenle.<br>El yapımı · Sınırlı üretim</div></div></aside><main><header class="top"><span class="mobile-logo"><img src="/assets/no9-logo.png" alt="no:9 Ankara Birası" width="1402" height="1122"></span><span class="date" id="today"></span><div class="status"><span class="dot"></span><span id="sync" role="status">Bağlanıyor…</span></div></header><div id="content"><div class="loading" role="status">Bira defterin açılıyor…</div></div><footer><span>Özenle kur. Sabırla bekle. Keyifle iç.</span><span>no:9 · bira defteri</span></footer></main><dialog id="modal" aria-labelledby="modalTitle"></dialog><div class="toast" role="status" id="toast"></div><script>
+const $=s=>document.querySelector(s);let batches=[],page='overview',filter='all',user='',installPrompt;const day=86400000,stages=['Mayalama','Şişeleme','Olgunlaşma','İçime hazır'];const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const date=d=>new Date(d+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'});const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Istanbul'});const daysSince=d=>Math.floor((Date.parse(today()+'T12:00:00Z')-Date.parse(d+'T12:00:00Z'))/day);const stage=b=>b.bottled?(daysSince(b.bottled)>=b.conditionDays?3:2):0;
+const isActive=b=>!b.bottled||(b.remaining>0&&stage(b)<3);
 const bottlingDue = b => !b.bottled && daysSince(b.started) >= b.fermentDays;
-function toast(t){$('#toast').textContent=t;$('#toast').style.display='block';setTimeout(()=>$('#toast').style.display='none',4000)}
+let toastTimer;
+function toast(t){if(toastTimer)clearTimeout(toastTimer);$('#toast').textContent=t;$('#toast').style.display='block';toastTimer=setTimeout(()=>$('#toast').style.display='none',4000)}
 async function api(path,method='GET',data){let r=await fetch('/api/'+path,{method,headers:{'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined});if(!r.ok){let v=await r.json().catch(()=>({error:'Sunucuya ulaşılamadı'}));throw Error(v.error||'İşlem tamamlanamadı')}return r.json()}
 const icoBrew='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6m-5 0v5l-3 4v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-8l-3-4V3"/></svg>',icoClock='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',icoGlass='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l-1 10a4 4 0 0 1-8 0L7 3zm5 14v4m-4 0h8"/></svg>',icoCrate='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18v13H3zM3 4h18v4M8 11v7m4-7v7m4-7v7"/></svg>',icoEdit='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',icoTrash='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg>';
-async function load(){try{let data=await api('batches');batches=data.batches;user=data.user;$('#sync').textContent='Bulutla eşitlendi';$('.status').classList.remove('error');render()}catch(e){$('#sync').textContent='Bağlantı kurulamadı';$('.status').classList.add('error');$('#content').innerHTML='<div class="empty"><h3>Deftere bağlanamadık</h3><p>'+esc(e.message)+'</p><p class="hint">İnternet bağlantını kontrol edip yeniden dene.</p><button class="secondary" onclick="load()">Yeniden dene</button></div>'}}
+let latestLoad=0;
+const accountVersion=()=>typeof authGeneration==='undefined'?0:authGeneration;
+async function load(){
+ const request=++latestLoad,account=accountVersion();
+ const current=()=>request===latestLoad&&account===accountVersion();
+ try{
+  const data=await api('batches');
+  if(!current())return;
+  batches=data.batches;user=data.user;$('#sync').textContent='Bulutla eşitlendi';$('.status').classList.remove('error');render();
+  return true;
+ }catch(e){
+  if(!current())return;
+  $('#sync').textContent='Bağlantı kurulamadı';$('.status').classList.add('error');$('#content').innerHTML='<div class="empty" role="alert"><h3>Deftere bağlanamadık</h3><p>'+esc(navigator.onLine===false?'Çevrimdışısın.':e.message)+'</p><p class="hint">İnternet bağlantını kontrol edip yeniden dene.</p><button class="secondary" onclick="this.disabled=true;this.textContent=\'Bağlanıyor…\';load()">Yeniden dene</button></div>'
+  return false;
+ }
+}
+async function reloadAfterWrite(message){
+ const loaded=await load();
+ if(loaded!==undefined)toast(loaded?message:'Kaydedildi ancak defter yenilenemedi.');
+}
 function sipPanel(b) {
  const {firstSip} = brewPlan(b);
  const value = firstSip ? '<time datetime="'+firstSip+'">'+date(firstSip)+'</time>' : 'Şişeleme bekleniyor';
  const detail = firstSip ? b.conditionDays+' gün şişede olgunlaşmanın ardından' : 'Şişeleme tarihini kaydettiğinde hesaplanır.';
  return `<div class="sip-date"><div><div class="label">En erken ilk içim</div><strong>${value}</strong><small>${detail}</small></div><span class="sip-symbol" aria-hidden="true">${icoGlass}</span></div>`;
 }
+function updateDate(){$('#today').textContent=new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric',weekday:'long',timeZone:'Europe/Istanbul'});}
 let timelineDay = today();
 function refreshTimelineDay() {
  const dayNow = today();
- if (dayNow !== timelineDay && batches.length && !$('#modal').open) {
+ if (dayNow !== timelineDay) {
+  updateDate();
+  if (batches.length && $('#modal').open) return;
   timelineDay = dayNow;
-  render();
+  if (batches.length) render();
  }
 }
 setInterval(refreshTimelineDay, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshTimelineDay(); });
-function batchTimeline(batch, plan, ready) {
+function batchTimeline(batch, ready) {
  const current = batch.bottled ? (ready ? 3 : 2) : 0;
  const duration = batch.bottled ? batch.conditionDays : batch.fermentDays;
  const elapsed = Math.max(0, daysSince(batch.bottled || batch.started));
  const progress = Math.min(100, elapsed / duration * 100);
  const daysLabel = Math.min(duration,elapsed) + ' / ' + duration + ' gün';
- const notes = [
-  date(batch.started) + (current === 0 ? ' · ' + daysLabel : ''),
-  batch.bottled ? date(batch.bottled) : 'Kayıt bekleniyor',
-  batch.bottled ? daysLabel : 'Başlamadı',
-  plan.firstSip ? date(plan.firstSip) : 'Tarih bekleniyor'
- ];
  return '<ol class="timeline" aria-label="Üretim zaman çizelgesi">' + stages.map((label, index) => {
   const state = index < current ? 'done' : index === current ? 'current' : 'pending';
   const marker = index === current ? ' aria-current="step"' : '';
   const tracking = index === current && index < 3;
   const indicator = tracking ? `<span class="day-marker" aria-hidden="true"></span>` : '';
-  return `<li class="step ${state}"${marker} style="--day-progress:${tracking ? progress : 0}%">${indicator}${label}<small>${notes[index]}</small></li>`;
+  return `<li class="step ${state}"${marker} style="--day-progress:${tracking ? progress : 0}%">${indicator}${label}${tracking?'<small>'+daysLabel+'</small>':''}</li>`;
  }).join('') + '</ol>';
 }
 function portionLabel(batch) {
@@ -51,18 +69,37 @@ function portionLabel(batch) {
  const suffix = portions.length ? (batch.bottled ? ' · SON KISIM' : ' · ŞİŞELEME SÜRÜYOR') : '';
  return 'PARTİ #' + esc(batch.number) + suffix;
 }
-function card(b){let s=stage(b),plan=brewPlan(b),depleted=b.bottled&&b.remaining===0;return `<article class="card${depleted?' depleted':''}"><div class="card-top"><div><div class="batch-no">${portionLabel(b)}</div><h3>${esc(b.name)}</h3></div><div class="card-top-actions"><span class="badge ${s===3?'green':''}">${stages[s]}</span><button class="icon-btn" title="Düzenle" aria-label="Düzenle" onclick="editBrew('${b.id}')">${icoEdit}</button><button class="icon-btn danger" title="Sil" aria-label="Sil" onclick="deleteBrew('${b.id}')">${icoTrash}</button></div></div>${batchTimeline(b,plan,s===3)}<div class="dates"><div>Mayalama başlangıcı<strong>${date(b.started)}</strong></div><div>${b.bottled?'Şişelendi':'Şişeleme hedefi'}<strong>${date(b.bottled||plan.bottleTarget)}</strong></div></div>${sipPanel(b)}${b.bottled?'<p class="hint batch-forecast">'+drinkForecast([b])+'</p>':''}<div class="card-action"><small>${b.bottled?b.remaining+' / '+b.count+' şişe · '+b.volume+' ml':'Güzel biralar aceleye gelmez.'}</small>${b.bottled ? stockActions(b) + (!b.parent_batch ? `<button class="secondary" onclick="continueBottling('${b.id}')">Şişelemeye devam et</button>` : '') : `<div class="stock-actions"><button class="primary drink-action" onclick="bottle('${b.id}','bottle')">Şişeleme bitti</button><button class="secondary" onclick="bottle('${b.id}','partial')">Parçalı şişeleme</button></div>`}</div></article>`}
-function workshopHero(){const plans=batches.filter(b=>b.bottled&&b.remaining>0).map(b=>({batch:b,...brewPlan(b)})).sort((a,b)=>a.firstSip.localeCompare(b.firstSip));const next=plans.find(p=>daysSince(p.firstSip)<0)||plans[0];return `<section class="hero" aria-label="Atölye takvimi"><div><div class="eyebrow">ANKARA'DAN, ÖZENLE.</div><h2>Her partinin<br>bir hikâyesi var.</h2><p>Mayalamadan ilk kadehe, bütün tarihler bir arada. Sen biranı özenle kur; günleri birlikte sayalım.</p><div class="hero-note">EL YAPIMI · SINIRLI ÜRETİM · NO:9</div></div><div class="hero-calendar"><div class="label">${next?'Sıradaki ilk içim':'ATÖLYENİN RİTMİ'}</div><strong>${next?date(next.firstSip):'14 + 14 gün'}</strong><p class="calendar-name">${next?esc(next.batch.name):'İyi biranın sırrı: biraz sabır.'}</p><p>${next?(daysSince(next.firstSip)>=0?'İlk kadehe hazır. Afiyet olsun!':Math.abs(daysSince(next.firstSip))+' gün sonra ilk kadeh'): 'Mayalama ve ardından şişede olgunlaşma.'}</p><small>${next?(date(next.batch.bottled)+' tarihinde şişelendi · '+next.batch.conditionDays+' gün olgunlaşma'):'İlk içim tarihi şişeleme kaydından sonra görünür.'}</small></div></section>`}
-function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));let active=batches.filter(b=>stage(b)<3),ready=batches.filter(b=>stage(b)===3&&b.remaining>0),stock=batches.reduce((s,b)=>s+(b.remaining||0),0),alerts=batches.filter(b=>bottlingDue(b)||stage(b)===3&&b.remaining>0);let heading=page==='stock'?'Şişe & stok':page==='settings'?'Atölye ayarları':page==='batches'?'Üretimlerim':'Atölyede neler oluyor?';let out=`<div class="heading"><div><div class="eyebrow">NO:9 BİRA DEFTERİ</div><h1>${heading}</h1><p>${page==='stock'?'İlk içim tarihlerin, şişelerin ve paylaşılacak güzel anlar.':page==='settings'?'Küçük atölyenin kontrol paneli.':'Özenle kur. Sabırla bekle. Keyifle iç.'}</p></div>${(page==='settings'||(page==='stock'&&demoStock))?'':`<button class="primary" onclick="newBatch()">＋ Yeni üretim</button>`}</div>`;
+function card(b){let s=stage(b),plan=brewPlan(b),depleted=b.bottled&&b.remaining===0;return `<article tabindex="-1" class="card${depleted?' depleted':''}"><div class="card-top"><div><div class="batch-no">${portionLabel(b)}</div><h3>${esc(b.name)}</h3></div><div class="card-top-actions"><span class="badge ${s===3?'green':''}">${depleted?'Stok bitti':stages[s]}</span><button class="icon-btn" title="Düzenle" aria-label="Düzenle" onclick="editBrew('${b.id}')">${icoEdit}</button><button class="icon-btn danger" title="Sil" aria-label="Sil" onclick="deleteBrew('${b.id}')">${icoTrash}</button></div></div>${batchTimeline(b,s===3)}<div class="dates"><div>Mayalama başlangıcı<strong>${date(b.started)}</strong></div><div>${b.bottled?'Şişelendi':'Şişeleme hedefi'}<strong>${date(b.bottled||plan.bottleTarget)}</strong></div></div>${b.bottled&&!depleted?sipPanel(b):''}${b.bottled?'<p class="hint batch-forecast">'+drinkForecast([b])+'</p>':''}<div class="card-action"><small>${b.bottled?b.remaining+' / '+b.count+' şişe · '+b.volume+' ml':(bottlingDue(b)?'Şişeleme hedefi geldi. Fermantasyonu kontrol et.':(-daysSince(plan.bottleTarget))+' gün sonra şişeleme hedefi')}</small>${b.bottled ? stockActions(b) + (!b.parent_batch ? `<button class="secondary" onclick="continueBottling('${b.id}')">Şişelemeye devam et</button>` : '') : `<div class="stock-actions"><button class="primary drink-action" onclick="bottle('${b.id}','bottle')">Şişeleme bitti</button><button class="secondary" onclick="bottle('${b.id}','partial')">Parçalı şişeleme</button></div>`}</div></article>`}
+function showBatch(index){
+ filter='all';
+ render();
+ const card=document.querySelectorAll('.cards article')[index];
+ card?.focus({preventScroll:true});
+ card?.scrollIntoView({block:'start'});
+}
+function workshopHero(){
+ const plans=batches.filter(b=>b.bottled&&b.remaining>0).map(b=>({batch:b,...brewPlan(b)})).sort((a,b)=>a.firstSip.localeCompare(b.firstSip));const next=plans.find(p=>daysSince(p.firstSip)<0)||plans[0];
+ const due=batches.filter(b=>!b.bottled).sort((a,b)=>brewPlan(a).bottleTarget.localeCompare(brewPlan(b).bottleTarget))[0];
+ const target=due&&brewPlan(due).bottleTarget;
+ const focus=due&&(!next||bottlingDue(due)||(daysSince(next.firstSip)<0&&target<=next.firstSip))?due:next?.batch;
+ if(focus){
+  const when=focus.bottled?next.firstSip:target;
+  const left=-daysSince(when);
+  const label=focus.bottled?'En erken ilk içim':'Şişeleme hedefi';
+  const timing=left>0?left+' gün sonra':left===0?'Bugün':focus.bottled?'İçime hazır':(-left)+' gün önce';
+  return `<section class="hero next-batch"><div><div class="eyebrow">${label}</div><h2>${esc(focus.name)}</h2><p>${date(when)} · ${timing}</p></div><button class="secondary" onclick="showBatch(${batches.indexOf(focus)})">Partiyi gör ↓</button></section>`;
+ }
+ return `<section class="hero" aria-label="Atölye takvimi"><div><div class="eyebrow">ANKARA'DAN, ÖZENLE.</div><h2>Her partinin<br>bir hikâyesi var.</h2><p>Mayalamadan ilk kadehe, bütün tarihler bir arada. Sen biranı özenle kur; günleri birlikte sayalım.</p><div class="hero-note">EL YAPIMI · SINIRLI ÜRETİM · NO:9</div></div><div class="hero-calendar"><div class="label">ATÖLYENİN RİTMİ</div><strong>14 + 14 gün</strong><p>Mayalama ve ardından şişede olgunlaşma.</p><small>İlk içim tarihi şişeleme kaydından sonra görünür.</small></div></section>`}
+function render(){document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('active',b.dataset.page===page);b.setAttribute('aria-current',b.dataset.page===page?'page':'false')});let active=batches.filter(isActive),ready=batches.filter(b=>stage(b)===3&&b.remaining>0),stock=batches.reduce((s,b)=>s+(b.remaining||0),0),alerts=batches.filter(b=>bottlingDue(b)||stage(b)===3&&b.remaining>0);let heading=page==='stock'?'Şişe & stok':page==='settings'?'Atölye ayarları':page==='batches'?'Üretimlerim':'Atölyede neler oluyor?';let out=`<div class="heading"><div><div class="eyebrow">NO:9 BİRA DEFTERİ</div><h1>${heading}</h1><p>${page==='stock'?'İlk içim tarihlerin, şişelerin ve paylaşılacak güzel anlar.':page==='settings'?'Küçük atölyenin kontrol paneli.':'Özenle kur. Sabırla bekle. Keyifle iç.'}</p></div>${(page==='settings'||(page==='stock'&&demoStock))?'':`<button class="primary" onclick="newBatch()">＋ Yeni üretim</button>`}</div>`;
 if(page==='settings'){out+=`<div class="card settings-card"><h3>Hesap & ortak defter</h3><p class="hint">${esc(user)} hesabıyla giriş yaptın. Bu siteye erişim verilen kullanıcılar aynı üretim ve stok defterini görür. Yeni kişilere erişim, sitenin paylaşım ayarlarından verilir.</p><h3 style="margin-top:26px">Varsayılan süreler</h3><p class="hint">14 gün mayalama · en az 14 gün şişede olgunlaşma.<br>Her üretimde süreleri değiştirebilirsin. Şişeleme hedefinde şişelersen tahmini ilk içim, kaydettiğin şişeleme tarihinden sonra ise gerçek ilk içim takvimi gösterilir.</p><button class="secondary" id="install" onclick="installApp()" style="margin-top:20px;display:${installPrompt?'inline-block':'none'}">Uygulamayı yükle</button><p class="hint">iPhone: Safari → Paylaş → Ana Ekrana Ekle. Diğer cihazlarda tarayıcının “Uygulamayı yükle” seçeneğini kullanabilirsin.</p><h3 style="margin-top:26px">Verilerin sende</h3><p class="hint">Üretim ve stok kayıtlarını JSON dosyası olarak indir.</p><button class="secondary" style="margin-top:15px" onclick="exportData()">Verileri dışa aktar ↓</button><p class="hint">Çevrimdışıyken uygulama kabuğu açılır; güncel kayıtlar ve değişiklikler için bağlantı gerekir.</p></div>`}
-else if(page==='stock'){const stockRows = demoStock || batches;const bottledRows=stockRows.filter(b=>b.bottled);const inStock=bottledRows.filter(b=>b.remaining>0);const depleted=bottledRows.filter(b=>b.remaining===0);const rowHtml=b=>`<div class="stock-row"><div><div class="batch-no">${portionLabel(b)}</div><h3>${esc(b.name)}</h3><small>${b.volume} ml · ${date(b.bottled)} tarihinde şişelendi</small><div class="stock-readiness">En erken ilk içim: <time datetime="${brewPlan(b).firstSip}">${date(brewPlan(b).firstSip)}</time> · ${stage(b)===3?'İçime hazır':stages[stage(b)]}</div></div><div class="stock-meta"><strong class="stock-quantity">${b.remaining}</strong> <small>/ ${b.count} şişe</small><p class="hint batch-forecast">${drinkForecast([b])}</p></div>${stockActions(b)}</div>`;
+else if(page==='stock'){const stockRows = demoStock || batches;const bottledRows=stockRows.filter(b=>b.bottled);const inStock=bottledRows.filter(b=>b.remaining>0);const depleted=bottledRows.filter(b=>b.remaining===0);const rowHtml=b=>`<div class="stock-row"><div><div class="batch-no">${portionLabel(b)}</div><h3>${esc(b.name)}</h3><small>${b.volume} ml · ${date(b.bottled)} tarihinde şişelendi</small><div class="stock-readiness">En erken ilk içim: <time datetime="${brewPlan(b).firstSip}">${date(brewPlan(b).firstSip)}</time> · ${stage(b)===3?'İçime hazır':stages[stage(b)]}</div></div><div class="stock-meta"><progress aria-label="Kalan şişe" max="${b.count}" value="${b.remaining}"></progress><strong class="stock-quantity">${b.remaining}</strong> <small>/ ${b.count} şişe</small><p class="hint batch-forecast">${drinkForecast([b])}</p></div>${stockActions(b)}</div>`;
  out += `<button class="secondary" onclick="toggleStockDemo()">${demoStock?'Kendi stoğuma dön':'Örnek verilerle dene'}</button>`;
  if (demoStock) out += '<p class="hint">Örnek stok açık. Deneme kayıtları yalnızca bu ekranda tutulur.</p>';
  out+=`<p class="stock-summary">${stockRows.reduce((total,b)=>total+(b.remaining||0),0)} şişe · ${inStock.length} aktif şişeleme${depleted.length?' · '+depleted.length+' tükenen':''}</p>${inStock.length?'<p class="hint">'+drinkForecast(inStock)+'</p>':''}`;out+=bottledRows.length?inStock.map(rowHtml).join('')+(depleted.length?`<details class="depleted-stock"><summary>Tükenen partiler (${depleted.length})</summary>${depleted.map(rowHtml).join('')}</details>`:''):`<div class="empty"><div class="symbol">${icoCrate}</div><h3>Raflar ilk şişeleri bekliyor.</h3><p>Şişeleme kaydettiğinde stokların ve ilk içim tarihlerin burada görünecek.</p></div>`}
-else{if(page==='overview')out+=workshopHero()+`<div class="stats"><div class="stat"><b aria-hidden="true">${icoBrew}</b><div class="label">Aktif üretim</div><strong>${active.length.toString().padStart(2,'0')}</strong><small>Biraz daha sabır</small></div><div class="stat"><b aria-hidden="true">${icoClock}</b><div class="label">Olgunlaşan parti</div><strong>${batches.filter(b=>stage(b)===2).length.toString().padStart(2,'0')}</strong><small>Şişede güzelleşiyor</small></div><div class="stat"><b aria-hidden="true">${icoGlass}</b><div class="label">İçime hazır parti</div><strong>${ready.length.toString().padStart(2,'0')}</strong><small>İlk kadehe hazır</small></div><div class="stat"><b aria-hidden="true">${icoCrate}</b><div class="label">Toplam şişe</div><strong>${stock.toString().padStart(2,'0')}</strong><small>Atölyenin stoğu</small></div></div><div class="notice"><span style="color:var(--amber);display:flex" aria-hidden="true">${icoClock}</span><div><strong>${alerts.length?alerts.length+' parti için zaman geldi':'Güzel biralar aceleye gelmez.'}</strong><p>${alerts.length?esc(alerts.map(b=>b.name+': '+(bottlingDue(b)?'şişeleme zamanı':'içime hazır')).join(' · ')):'Şişeleme ve ilk içim tarihlerini her üretim kartından takip edebilirsin.'}</p></div></div>`;
-out+=`<div class="section-title"><h2>Atölyedeki üretimler <span class="section-count">${batches.filter(b=>!b.parent_batch).length} parti</span></h2><span class="section-subtitle">Her partide biraz daha iyi.</span></div><div class="tabs">${[['all','Tümü'],['active','Devam eden'],['ready','İçime hazır']].map(([id,t])=>`<button class="${filter===id?'selected':''}" aria-pressed="${filter===id}" onclick="filter='${id}';render()">${t}</button>`).join('')}</div><div class="cards">`;let shown=batches.filter(b=>filter==='all'||(filter==='ready'?stage(b)===3&&b.remaining>0:stage(b)<3));out+=shown.map(card).join('')||`<div class="empty"><div class="symbol">${icoGlass}</div><h3>${batches.length?'Burada henüz bir parti yok.':'İlk güzel biranın hikâyesini başlat.'}</h3><p>Kitinin adını ve mayalamaya başladığın tarihi gir.<br>Şişelemeden ilk içime, takvimin burada oluşsun.</p><button class="primary" onclick="newBatch()">＋ İlk üretimi ekle</button></div>`;out+='</div>'}$('#content').innerHTML=out}
-function modal(html){$('#modal').innerHTML=html+'<p class="modal-error" id="modalError" role="alert" hidden></p>';$('#modal').showModal()}function closeModal(){$('#modal').close()}function newBatch(){modal(`<h2>Yeni bir hikâye başlasın.</h2><p>Kitinin adını yaz. Günleri biz sayalım.</p><form id="newForm"><label for="name">Biranın adı</label><input id="name" name="name" required maxlength="100" placeholder="Örn. Butik Bira Irish Stout"><label for="started">Mayalamaya başlama tarihi</label><input id="started" name="started" type="date" max="${today()}" value="${today()}" required><div class="row"><div><label>Mayalama (gün)</label><input aria-label="Mayalama gün sayısı" name="fermentDays" type="number" min="1" max="365" value="14" required></div><div><label>Şişede bekleme (gün)</label><input aria-label="Şişede bekleme gün sayısı" name="conditionDays" type="number" min="14" max="730" value="14" required></div></div><div class="form-plan" id="newPlan" role="status" aria-live="polite"></div><div class="actions"><button type="button" class="secondary" onclick="closeModal()">Vazgeç</button><button class="primary">Üretimi başlat</button></div></form>`);const preview=()=>{const v=Object.fromEntries(new FormData($('#newForm')));if(!$('#newForm [name=started]').validity.valid||!v.started||!Number.isInteger(+v.fermentDays)||+v.fermentDays<1||+v.fermentDays>365||!Number.isInteger(+v.conditionDays)||+v.conditionDays<14||+v.conditionDays>730){$('#newPlan').textContent='Takvim için geçerli tarih ve süreleri gir.';return}const plan=brewPlan(v);$('#newPlan').innerHTML='<div class="plan-row"><span>Şişeleme hedefi</span><b>'+date(plan.bottleTarget)+'</b></div><div class="label">İlk içim</div><p>Şişeleme tarihini kaydettiğinde hesaplanır. Şişede olgunlaşma: '+v.conditionDays+' gün.</p>'};$('#newForm').oninput=preview;preview();$('#newForm').onsubmit=async e=>{e.preventDefault();await mutate('batches','POST',Object.fromEntries(new FormData(e.target)),'Yeni üretim eklendi.')}}
-function bottle(id, mode = 'bottle'){let b=batches.find(x=>x.id===id);const portionId=crypto.randomUUID();modal(`<h2>Şişeleme kaydet</h2><p>${esc(b.name)}</p><form id="bottleForm"><label for="bottleMode">Bu şişeleme</label><select name="mode" id="bottleMode"><option value="bottle">Şişeleme bitti · son veya tek kısım</option><option value="partial">Parçalı şişeleme · kovada bira kaldı</option></select><label>Şişeleme tarihi</label><input aria-label="Şişeleme tarihi" name="bottled" type="date" min="${b.started}" max="${today()}" value="${today()}" required><div class="row"><div><label>Şişe adedi</label><input aria-label="Şişe adedi" name="count" id="count" type="number" min="1" max="10000" placeholder="Bu sefer doldurulan" required></div><div><label>Şişe hacmi (ml)</label><input aria-label="Şişe hacmi" name="volume" id="volume" type="number" min="50" max="5000" value="500" required></div></div><label>Şeker oranı (g/litre)</label><input aria-label="Şeker oranı" name="sugarRate" id="sugarRate" type="number" min="0" max="15" step="0.1" value="6" required><div class="notice" id="calc"></div><div class="form-plan" id="bottlePlan" role="status" aria-live="polite"></div><p class="hint">Oranı kitinin şişeleme talimatına göre ayarla. Gün sayısı tek başına fermantasyonun bittiğini göstermez; şişelemeden önce tamamlandığını doğrula.</p><div class="actions"><button type="button" class="secondary" onclick="closeModal()">Vazgeç</button><button class="primary">Kaydet ve olgunlaşmayı başlat</button></div></form>`);const calc=()=>$('#calc').textContent=(+$('#count').value*+$('#volume').value/1000).toFixed(1)+' litre · toplam '+(+$('#count').value*+$('#volume').value/1000*+$('#sugarRate').value).toFixed(1)+' g şeker · şişe başına '+(+$('#volume').value/1000*+$('#sugarRate').value).toFixed(1)+' g';const preview=()=>{calc();$('#bottleForm button.primary').textContent=$('#bottleMode').value==='partial'?'Bu kısmı kaydet':'Şişeleme bitti';const input=$('#bottleForm [name=bottled]');if(!input.value||!input.validity.valid){$('#bottlePlan').textContent='İlk içim tarihi için geçerli bir şişeleme tarihi seç.';return}const plan=brewPlan(b,input.value);$('#bottlePlan').innerHTML='<div class="label">Bu tarihte şişelersen en erken ilk içim</div><strong>'+date(plan.firstSip)+'</strong><p>Şişelemeden sonra '+b.conditionDays+' gün olgunlaşma.</p>'};$('#bottleMode').value=mode;$('#bottleForm').oninput=preview;preview();$('#bottleForm').onsubmit=async e=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.target));await mutate('batches/'+id,'PATCH',{...values,portionId,action:values.mode},'Şişeleme kaydedildi. İlk içim: '+date(brewPlan(b,values.bottled).firstSip))}}
+else{if(page==='overview')out+=workshopHero()+dailyDrinks()+`<div class="stats"><div class="stat"><b aria-hidden="true">${icoBrew}</b><div class="label">Aktif üretim</div><strong>${active.length.toString().padStart(2,'0')}</strong><small>Biraz daha sabır</small></div><div class="stat"><b aria-hidden="true">${icoClock}</b><div class="label">Olgunlaşan parti</div><strong>${active.filter(b=>stage(b)===2).length.toString().padStart(2,'0')}</strong><small>Şişede güzelleşiyor</small></div><div class="stat"><b aria-hidden="true">${icoGlass}</b><div class="label">İçime hazır parti</div><strong>${ready.length.toString().padStart(2,'0')}</strong><small>İlk kadehe hazır</small></div><div class="stat"><b aria-hidden="true">${icoCrate}</b><div class="label">Toplam şişe</div><strong>${stock.toString().padStart(2,'0')}</strong><small>Atölyenin stoğu</small></div></div><div class="notice"><span style="color:var(--amber);display:flex" aria-hidden="true">${icoClock}</span><div><strong>${alerts.length?alerts.length+' parti için zaman geldi':'Güzel biralar aceleye gelmez.'}</strong><p>${alerts.length?esc(alerts.map(b=>b.name+': '+(bottlingDue(b)?'şişeleme zamanı':'içime hazır')).join(' · ')):'Şişeleme ve ilk içim tarihlerini her üretim kartından takip edebilirsin.'}</p></div></div>`;
+out+=`<div class="section-title"><h2>Atölyedeki üretimler <span class="section-count">${batches.filter(b=>!b.parent_batch).length} parti</span></h2><span class="section-subtitle">Her partide biraz daha iyi.</span></div><div class="tabs">${[['all','Tümü'],['active','Devam eden'],['ready','İçime hazır']].map(([id,t])=>`<button class="${filter===id?'selected':''}" aria-pressed="${filter===id}" onclick="filter='${id}';render();$('.tabs .selected').focus({preventScroll:true})">${t}</button>`).join('')}</div><div class="cards">`;let shown=batches.filter(b=>filter==='all'||(filter==='ready'?stage(b)===3&&b.remaining>0:isActive(b)));out+=shown.map(card).join('')||`<div class="empty"><div class="symbol">${icoGlass}</div><h3>${batches.length?'Burada henüz bir parti yok.':'İlk güzel biranın hikâyesini başlat.'}</h3><p>Kitinin adını ve mayalamaya başladığın tarihi gir.<br>Şişelemeden ilk içime, takvimin burada oluşsun.</p><button class="primary" onclick="newBatch()">＋ İlk üretimi ekle</button></div>`;out+='</div>'}$('#content').innerHTML=out}
+function modal(html){$('#modal').innerHTML=html+'<p class="modal-error" id="modalError" role="alert" hidden></p>';const title=$('#modal h2');if(title)title.id='modalTitle';$('#modal').showModal()}function closeModal(){$('#modal').close()}function newBatch(){modal(`<h2>Yeni bir hikâye başlasın.</h2><p>Kitinin adını yaz. Günleri biz sayalım.</p><form id="newForm"><label for="name">Biranın adı</label><input id="name" name="name" required maxlength="100" placeholder="Örn. Butik Bira Irish Stout"><label for="started">Mayalamaya başlama tarihi</label><input id="started" name="started" type="date" max="${today()}" value="${today()}" required><div class="row"><div><label>Mayalama (gün)</label><input aria-label="Mayalama gün sayısı" name="fermentDays" type="number" min="1" max="365" value="14" required></div><div><label>Şişede bekleme (gün)</label><input aria-label="Şişede bekleme gün sayısı" name="conditionDays" type="number" min="14" max="730" value="14" required></div></div><div class="form-plan" id="newPlan" role="status" aria-live="polite"></div><div class="actions"><button type="button" class="secondary" onclick="closeModal()">Vazgeç</button><button class="primary">Üretimi başlat</button></div></form>`);const preview=()=>{const v=Object.fromEntries(new FormData($('#newForm')));if(!$('#newForm [name=started]').validity.valid||!v.started||!Number.isInteger(+v.fermentDays)||+v.fermentDays<1||+v.fermentDays>365||!Number.isInteger(+v.conditionDays)||+v.conditionDays<14||+v.conditionDays>730){$('#newPlan').textContent='Takvim için geçerli tarih ve süreleri gir.';return}const plan=brewPlan(v);$('#newPlan').innerHTML='<div class="plan-row"><span>Şişeleme hedefi</span><b>'+date(plan.bottleTarget)+'</b></div><div class="label">İlk içim</div><p>Şişeleme tarihini kaydettiğinde hesaplanır. Şişede olgunlaşma: '+v.conditionDays+' gün.</p>'};$('#newForm').oninput=preview;preview();$('#newForm').onsubmit=async e=>{e.preventDefault();await mutate('batches','POST',Object.fromEntries(new FormData(e.target)),'Yeni üretim eklendi.')}}
+function bottle(id, mode = 'bottle'){let b=batches.find(x=>x.id===id);const portionId=crypto.randomUUID();modal(`<h2>Şişeleme kaydet</h2><p>${esc(b.name)}</p><form id="bottleForm"><label for="bottleMode">Bu şişeleme</label><select name="mode" id="bottleMode"><option value="bottle">Şişeleme bitti · son veya tek kısım</option><option value="partial">Parçalı şişeleme · kovada bira kaldı</option></select><label>Şişeleme tarihi</label><input aria-label="Şişeleme tarihi" name="bottled" type="date" min="${b.started}" max="${today()}" value="${today()}" required><div class="row"><div><label>Şişe adedi</label><input aria-label="Şişe adedi" name="count" id="count" type="number" min="1" max="10000" placeholder="Bu sefer doldurulan" required></div><div><label>Şişe hacmi (ml)</label><input aria-label="Şişe hacmi" name="volume" id="volume" type="number" min="50" max="5000" value="500" required></div></div><label>Şeker oranı (g/litre)</label><input aria-label="Şeker oranı" name="sugarRate" id="sugarRate" inputmode="decimal" type="number" min="0" max="15" step="0.1" value="6" required><div class="notice" id="calc"></div><div class="form-plan" id="bottlePlan" role="status" aria-live="polite"></div><p class="hint">Oranı kitinin şişeleme talimatına göre ayarla. Gün sayısı tek başına fermantasyonun bittiğini göstermez; şişelemeden önce tamamlandığını doğrula.</p><div class="actions"><button type="button" class="secondary" onclick="closeModal()">Vazgeç</button><button class="primary">Kaydet ve olgunlaşmayı başlat</button></div></form>`);const calc=()=>$('#calc').textContent=(+$('#count').value*+$('#volume').value/1000).toFixed(1)+' litre · toplam '+(+$('#count').value*+$('#volume').value/1000*+$('#sugarRate').value).toFixed(1)+' g şeker · şişe başına '+(+$('#volume').value/1000*+$('#sugarRate').value).toFixed(1)+' g';const preview=()=>{calc();$('#bottleForm button.primary').textContent=$('#bottleMode').value==='partial'?'Bu kısmı kaydet':'Şişeleme bitti';const input=$('#bottleForm [name=bottled]');if(!input.value||!input.validity.valid){$('#bottlePlan').textContent='İlk içim tarihi için geçerli bir şişeleme tarihi seç.';return}const plan=brewPlan(b,input.value);$('#bottlePlan').innerHTML='<div class="label">Bu tarihte şişelersen en erken ilk içim</div><strong>'+date(plan.firstSip)+'</strong><p>Şişelemeden sonra '+b.conditionDays+' gün olgunlaşma.</p>'};$('#bottleMode').value=mode;$('#bottleForm').oninput=preview;preview();$('#bottleForm').onsubmit=async e=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.target));await mutate('batches/'+id,'PATCH',{...values,portionId,action:values.mode},'Şişeleme kaydedildi. İlk içim: '+date(brewPlan(b,values.bottled).firstSip))}}
 let demoStock = null;
 function toggleStockDemo() {
  if (demoStock) {
@@ -128,9 +165,71 @@ function deleteBrew(id) {
  modal(`<h2>${esc(batch.name)} silinsin mi?</h2><p>${scope}, ilgili stok ve içim kayıtlarıyla birlikte kalıcı olarak silinecek.</p><div class="actions"><button class="secondary" autofocus onclick="closeModal()">Vazgeç</button><button id="confirmDelete" class="primary">Sil</button></div>`);
  $('#confirmDelete').onclick = () => mutate('batches/'+id,'PATCH',{action:'delete',parts},'Kayıt silindi.');
 }
+function dailyDrinks(){
+ const available=batches.filter(b=>b.bottled&&b.remaining>0).sort((a,b)=>stage(b)-stage(a));
+ if(!available.length)return '';
+ return `<section class="daily" aria-label="Bugünkü içimler">${available.slice(0,2).map(b=>`
+  <div class="daily-row">
+   <div><strong>${esc(b.name)}</strong><small>${portionLabel(b)} · ${b.volume} ml</small>
+    <small>${stages[stage(b)]} · ${b.remaining} kaldı</small></div>
+   <button class="secondary" onclick="stockDetail('${b.id}',true)" aria-label="${esc(b.name)} için adet seç">Adet</button>
+   ${drinkButton(b)}
+  </div>`).join('')}
+  ${available.length>2?'<button class="secondary" onclick="openStock()">Tüm şişelemeler ('+available.length+')</button>':''}</section>`;
+}
+function openStock(){
+ demoStock=null;
+ $('nav [data-page="stock"]').click();
+}
+function drinkButton(b){
+ return `<button class="primary quick-drink" onclick="quickDrink('${b.id}',this)" aria-label="${esc(b.name)} · ${portionLabel(b)} · 1 şişe içtim">1 içtim</button>`;
+}
+let drinkPending=false,drinkCooldown=0;
+function drinkFeedback(message,form){
+ if(form){
+  const err=$('#modalError');
+  err.textContent=message;
+  err.hidden=false;
+ }else toast(message);
+}
+async function recordDrink(id,amount,day,btn,form=null){
+ const batch=batches.find(b=>b.id===id);
+ const feedback=message=>drinkFeedback(message,form?.isConnected);
+ if(drinkPending||Date.now()<drinkCooldown)return;
+ if(!batch?.bottled||!Number.isInteger(amount)||amount<1||amount>batch.remaining||!day||day<batch.bottled||day>today()){
+  feedback('Tarihi ve kalan stoğu kontrol et.');
+  return;
+ }
+ if(navigator.onLine===false){
+  feedback('Çevrimdışısın. İçim gönderilmedi.');
+  return;
+ }
+ const account=accountVersion();
+ const label=btn.textContent;
+ drinkPending=true;
+ btn.disabled=true;
+ btn.textContent='Kaydediliyor…';
+ if(form)$('#modalError').hidden=true;
+ try{
+  await api('batches/'+id,'PATCH',{action:'drink',day,amount});
+  if(account!==accountVersion())return;
+  if(form?.isConnected)closeModal();
+  await reloadAfterWrite(batch.name+' · #'+batch.number+' · '+amount+' şişe içim kaydedildi.');
+ }catch(e){
+  if(account!==accountVersion())return;
+  feedback(e instanceof TypeError?'Kayıt doğrulanamadı. Tekrar denemeden önce stoğu yenile.':e.message);
+ }finally{
+  if(account===accountVersion()){
+   drinkPending=false;
+   drinkCooldown=Date.now()+700;
+   btn.disabled=false;
+   btn.textContent=label;
+  }
+ }
+}
 function stockActions(batch) {
  const drink = batch.remaining > 0
-  ? `<button class="secondary quick-drink" onclick="quickDrink('${batch.id}',this)">-1 içtim</button><button class="primary drink-action" onclick="stockDetail('${batch.id}',true)">＋ İçim ekle</button>`
+  ? `${drinkButton(batch)}<button class="secondary drink-action" onclick="stockDetail('${batch.id}',true)">＋ İçim ekle</button>`
   : '';
  return `<div class="stock-actions">${drink}<button class="secondary" onclick="stockDetail('${batch.id}')">Stoku yönet</button></div>`;
 }
@@ -145,25 +244,17 @@ async function quickDrink(id, btn) {
   toast('1 şişe içim kaydedildi.');
   return;
  }
- btn.disabled = true;
- try {
-  await api('batches/' + id, 'PATCH', { action: 'drink', day: today(), amount: 1 });
-  await load();
-  toast('1 şişe içim kaydedildi.');
- } catch (e) {
-  toast(e.message);
-  btn.disabled = false;
- }
+ return recordDrink(id,1,today(),btn);
 }
 function stockDetail(id, drinkOnly = false) {
  const demoBatch = demoStock?.find(item => item.id === id);
  const batch = demoBatch || batches.find(item => item.id === id);
  const history = Object.entries(batch.drinking_days || {}).sort(([a],[b]) => b.localeCompare(a));
- modal(`<h2>${drinkOnly ? 'İçim ekle · ' : ''}${esc(batch.name)}</h2><p>${batch.remaining} şişe kaldı · ${batch.volume} ml</p>
+ modal(`<h2>${drinkOnly ? 'İçim ekle · ' : ''}${esc(batch.name)}</h2><p>${portionLabel(batch)} · ${batch.remaining} şişe kaldı · ${batch.volume} ml</p>
  <p class="hint">${drinkForecast([batch])}</p>
  <form id="stockForm"><div ${drinkOnly ? 'hidden' : ''}><label for="usage">Stok işlemi</label><select id="usage" name="usage"><option value="drink">İçim kaydı</option><option value="consume">Diğer stok düşümü</option></select></div>
  <div id="dayField"><label for="drinkDay">İçim tarihi</label><input type="date" id="drinkDay" name="day" min="${batch.bottled}" max="${today()}" value="${today()}" required></div>
- <label for="quantity">Şişe adedi</label><input id="quantity" type="number" name="amount" min="1" max="${batch.remaining}" value="1" required>
+ <label for="quantity">Şişe adedi</label><div class="quantity-stepper"><button type="button" class="secondary" aria-label="Bir azalt" onclick="this.nextElementSibling.stepDown()">−</button><input id="quantity" type="number" inputmode="numeric" name="amount" min="1" max="${batch.remaining}" value="1" required><button type="button" class="secondary" aria-label="Bir artır" onclick="this.previousElementSibling.stepUp()">+</button></div>
  <div class="actions"><button type="button" class="secondary" onclick="closeModal()">Kapat</button><button class="primary" ${!batch.remaining?'disabled':''}>${drinkOnly ? 'İçimi kaydet' : 'Kaydet'}</button></div></form>
  <h3>Günlük içimler</h3>${history.length ? history.map(([day,n])=>`<p>${date(day)} · ${n} şişe</p>`).join('') : '<p>Henüz içim kaydı yok.</p>'}`);
  $('#usage').onchange = () => { const other = $('#usage').value !== 'drink'; $('#dayField').hidden = other; $('#drinkDay').disabled = other; };
@@ -183,12 +274,29 @@ function stockDetail(id, drinkOnly = false) {
    toast('Örnek stok güncellendi.');
    return;
   }
+  if(form.get('usage')==='drink')return recordDrink(id,Number(form.get('amount')),form.get('day'),$('#stockForm .primary'),event.target);
   await mutate('batches/'+id,'PATCH',{action:form.get('usage'),day:form.get('day'),amount:Number(form.get('amount'))},'Stok güncellendi.');
  };
 }
 
-async function mutate(path,method,data,message){let btn=$('dialog button.primary'),err=$('#modalError');if(err)err.hidden=true;if(btn)btn.disabled=true;try{await api(path,method,data);closeModal();await load();toast(message)}catch(e){if($('#modal').open&&err){err.textContent=e.message;err.hidden=false}else toast(e.message);if(btn)btn.disabled=false}}
+async function mutate(path,method,data,message){
+ const account=accountVersion(),btn=$('dialog button.primary'),err=$('#modalError');
+ if(err)err.hidden=true;
+ if(btn)btn.disabled=true;
+ try{
+  await api(path,method,data);
+  if(account!==accountVersion())return;
+  closeModal();
+  await reloadAfterWrite(message);
+ }catch(e){
+  if(account!==accountVersion())return;
+  if($('#modal').open&&err){err.textContent=e.message;err.hidden=false}
+  else toast(e.message);
+  if(btn)btn.disabled=false;
+ }
+}
 $('#modal').addEventListener('click',e=>{const r=$('#modal').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()});
 function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'no:9',exportedAt:new Date().toISOString(),batches},null,2)],{type:'application/json'}));a.download='no9-bira-defteri.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{page=b.dataset.page;render()});$('#today').textContent=new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric',weekday:'long'});window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(page==='settings')render()});async function installApp(){if(installPrompt){await installPrompt.prompt();installPrompt=null}}if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js');window.addEventListener('online',load);setInterval(()=>{if(!$('#modal').open)load()},60000);load();
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>window.scrollTo(0,0)));
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{page=b.dataset.page;render()});updateDate();window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(page==='settings')render()});async function installApp(){if(installPrompt){await installPrompt.prompt();installPrompt=null}}if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js');window.addEventListener('online',load);setInterval(()=>{if(!$('#modal').open)load()},60000);load();
 </script></body></html>
