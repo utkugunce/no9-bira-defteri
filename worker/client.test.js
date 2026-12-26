@@ -174,3 +174,25 @@ test('a rejected quantity write keeps stock and reports the error',async()=>{
  assert.equal(run('batches[0].remaining'),3);
  assert.equal(select('#toast').textContent,'rejected');
 });
+
+for(const [scenario,remaining,history,showDate,early] of [
+ ['untouched',3,{},true,false],
+ ['stock adjustment only',2,undefined,true,false],
+ ['first drink',2,{'2026-01-01':1},false,false],
+ ['early drink',2,{'2026-01-01':1},false,true],
+ ['invalid history',2,{'2025-12-15':1,'2025-12-32':1,'2026-01-03':1,'2026-01-01':0,'2026-01-02':-1},true,false]
+]){
+ test('first sip on stock and batch cards: '+scenario,async()=>{
+  const {run,requests,select}=await app();
+  const batch={...sample('one',remaining),drinking_days:history};
+  if(early)batch.bottled='2025-12-30';
+  requests[0].reply({user:'demo',batches:[batch]});
+  await tick();
+  assert.equal(select('#content').innerHTML.includes('class="sip-date"'),showDate);
+  run("page='stock';render()");
+  const status=select('#content').innerHTML.match(/class="stock-readiness">([\s\S]*?)<\/div>/)[1];
+  assert.equal(status.includes('En erken ilk'),showDate);
+  assert.equal(status.includes('<time'),showDate);
+  assert.ok(status.endsWith(run(early?'stages[2]':'stages[3]')));
+ });
+}
